@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.lang.reflect.Proxy;
 import java.security.Principal;
 import java.util.Calendar;
 import java.util.Date;
@@ -15,6 +16,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import junit.framework.TestCase;
+
+import org.apache.el.ExpressionFactoryImpl;
 
 import org.springframework.binding.convert.converters.StringToDate;
 import org.springframework.binding.convert.service.DefaultConversionService;
@@ -41,6 +44,7 @@ import org.springframework.webflow.engine.ViewState;
 import org.springframework.webflow.engine.builder.BinderConfiguration;
 import org.springframework.webflow.engine.builder.BinderConfiguration.Binding;
 import org.springframework.webflow.execution.RequestContext;
+import org.springframework.webflow.expression.el.WebFlowELExpressionParser;
 import org.springframework.webflow.expression.spel.WebFlowSpringELExpressionParser;
 import org.springframework.webflow.test.MockFlowExecutionKey;
 import org.springframework.webflow.test.MockRequestContext;
@@ -219,6 +223,30 @@ public class MvcViewTests extends TestCase {
 		assertEquals("2", bindBean.getListProperty().get(1));
 		assertEquals("3", bindBean.getListProperty().get(2));
 		assertFalse(bindBean.validationMethodInvoked);
+	}
+
+	public void testResumeEventDefaultMappingWithElParserDoesNotReachClassLoader() {
+		MarkerClassLoader loader = new MarkerClassLoader(getClass().getClassLoader());
+		TypeBean typeBean = new TypeBean();
+		typeBean.setTypeProperty(Proxy.getProxyClass(loader, Runnable.class));
+		MockRequestContext context = new MockRequestContext();
+		context.putRequestParameter("_eventId", "submit");
+		context.putRequestParameter("stringProperty", "foo");
+		context.putRequestParameter("typeProperty.classLoader.marker", "bound");
+		StaticExpression modelObject = new StaticExpression(typeBean);
+		modelObject.setExpressionString("typeBean");
+		context.getCurrentState().getAttributes().put("model", modelObject);
+		context.getFlowScope().put("typeBean", typeBean);
+		context.getMockExternalContext().setNativeContext(new MockServletContext());
+		context.getMockExternalContext().setNativeRequest(new MockHttpServletRequest());
+		context.getMockExternalContext().setNativeResponse(new MockHttpServletResponse());
+		context.getMockFlowExecutionContext().setKey(new MockFlowExecutionKey("c1v1"));
+		AbstractMvcView view = new MockMvcView(new MockView(), context);
+		view.setExpressionParser(new WebFlowELExpressionParser(new ExpressionFactoryImpl()));
+		view.setConversionService(new DefaultConversionService());
+		view.processUserEvent();
+		assertEquals("foo", typeBean.getStringProperty());
+		assertNull(loader.getMarker());
 	}
 
 	public void testResumeEventBindingErrors() throws IOException {
@@ -835,6 +863,34 @@ public class MvcViewTests extends TestCase {
 			this.beanProperty = beanProperty;
 		}
 
+	}
+
+	public static class TypeBean extends BindBean {
+		private Class<?> typeProperty;
+
+		public Class<?> getTypeProperty() {
+			return typeProperty;
+		}
+
+		public void setTypeProperty(Class<?> typeProperty) {
+			this.typeProperty = typeProperty;
+		}
+	}
+
+	public static class MarkerClassLoader extends ClassLoader {
+		private String marker;
+
+		public MarkerClassLoader(ClassLoader parent) {
+			super(parent);
+		}
+
+		public String getMarker() {
+			return marker;
+		}
+
+		public void setMarker(String marker) {
+			this.marker = marker;
+		}
 	}
 
 	public static class ValidatingBindBean extends BindBean {
