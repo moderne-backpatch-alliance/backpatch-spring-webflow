@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.5.1.RELEASE-backpatch-00001
+release: 2.5.1.RELEASE-backpatch-00002
 baseline: v2.5.1.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2026-40985
@@ -10,12 +10,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework.webflow:spring-webflow
-    note: New in this release; ported onto 2.5.1.RELEASE; fixed at 2.5.1.RELEASE-backpatch-00001 (backpatch-spring-webflow@d7cd8b6..61da545).
+    note: Carried from 2.5.1.RELEASE-backpatch-00001; ported onto 2.5.1.RELEASE; fixed at 2.5.1.RELEASE-backpatch-00001 (backpatch-spring-webflow@d7cd8b6..61da545).
+  - cve: CVE-2026-40986
+    upstream_fix_url: https://github.com/spring-projects/spring-webflow/commit/17299d158a937ce4a2189bda36074a0707fb4be5
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-40986
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-webflow/compare/f73e5d6~1...f03cbc4
+    basis: adapted
+    artifacts:
+      - org.springframework.webflow:spring-js-resources
+    note: New in this release; ported onto 2.5.1.RELEASE; fixed at 2.5.1.RELEASE-backpatch-00002 (backpatch-spring-webflow@f73e5d6..f03cbc4).
 tests:
-  commit: 61da5453f2e6d2a6e4ae011022dca94fe35e1c3e
-  command: ./gradlew --no-daemon :spring-webflow:test --continue (Gradle 4.4.1 wrapper of the repository, repo.spring.io read through Maven Central, the propdeps and spring-io build plugins from the alliance's plugin jar; the report decides)
+  commit: f03cbc455e6660cfd68dab7e3b5768051f340c4f
+  command: ./gradlew --no-daemon :spring-js-resources:test :spring-webflow:test --continue (Gradle 4.4.1 wrapper of the repository, repo.spring.io read through Maven Central, the propdeps and spring-io build plugins from the alliance's plugin jar; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-webflow-2.5.1.RELEASE-backpatch-00001-tests.zip
-  report_sha256: ae52f71ccfcdc9089d28fbcd988ecd3f982621dc88fb6cff5415a47630b3327e
+  report: spring-js-resources-2.5.1.RELEASE-backpatch-00002-tests.zip
+  report_sha256: 27a8b89b40c5cb7b2117070028c75c80cf12542e6caa770ad20d89fa54113520
   result: pass
-  note: 944 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 8.0.382 (Central's 2.5.1.RELEASE jar names no JDK; its classes are Java 8, major 52).
+  note: 946 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 8.0.382.
